@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login | Stock Price Prediction</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            color: #111827;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .auth-card {
+            background: #ffffff;
+            border-radius: 32px;
+            box-shadow: 0 24px 80px rgba(15, 23, 42, 0.12);
+            padding: 36px;
+        }
+
+        .auth-card h1 {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .auth-card p {
+            color: #475569;
+            margin-bottom: 28px;
+            line-height: 1.7;
+        }
+
+        .auth-field {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .auth-field label {
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .auth-field input {
+            width: 100%;
+            padding: 16px 18px;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            font-size: 15px;
+            color: #111827;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .auth-field input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+            outline: none;
+        }
+
+        .auth-button {
+            width: 100%;
+            padding: 16px 18px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .auth-button:hover {
+            transform: translateY(-1px);
+            opacity: 0.95;
+        }
+
+        .auth-footer {
+            margin-top: 22px;
+            text-align: center;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .auth-footer a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .auth-error {
+            margin-bottom: 20px;
+            padding: 16px 18px;
+            background: #fef3c7;
+            color: #92400e;
+            border-radius: 16px;
+            border: 1px solid #fde68a;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-shell">
+    <div class="auth-card">
+        <h1>Welcome Back</h1>
+        <p>Login to your account and access the stock prediction dashboard.</p>
+
+        {% if error %}
+        <div class="auth-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="auth-field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="Enter your username" value="{{ username }}" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="Enter your password" required>
+            </div>
+
+            <button class="auth-button" type="submit">Login</button>
+        </form>
+
+        <p class="auth-footer">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Register</a>
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

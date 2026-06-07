@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Stock Price Prediction</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: #eef2ff;
+            color: #111827;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .top-box {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 34px 40px;
+            text-align: center;
+            margin-bottom: 28px;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.08);
+        }
+
+        .top-box h1 {
+            font-size: 44px;
+            letter-spacing: -0.04em;
+            margin-bottom: 10px;
+        }
+
+        .top-box p {
+            color: #6b7280;
+            font-size: 17px;
+            margin-bottom: 22px;
+            line-height: 1.6;
+        }
+
+        .form-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .top-box input {
+            width: 340px;
+            max-width: 100%;
+            padding: 15px 18px;
+            border: 1px solid #d1d5db;
+            border-radius: 16px;
+            font-size: 16px;
+            color: #111827;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .top-box input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+        }
+
+        .top-box button {
+            padding: 15px 34px;
+            background: linear-gradient(135deg, #4f46e5, #2563eb);
+            color: #ffffff;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .top-box button:hover {
+            transform: translateY(-1px);
+            opacity: 0.98;
+        }
+
+        .top-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .top-user-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .top-user-row a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .top-user-row a:hover {
+            text-decoration: underline;
+        }
+
+        .error-box {
+            max-width: 760px;
+            margin: 18px auto 0;
+            padding: 16px 20px;
+            background: #fee2e2;
+            border: 1px solid #fca5a5;
+            border-radius: 16px;
+            color: #b91c1c;
+            font-size: 15px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(260px, 0.85fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .stock-panel {
+            grid-column: 3;
+        }
+
+        .graph-section,
+        .recommend-box,
+        .stock-box,
+        .metric {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+        }
+
+        .graph-section {
+            padding: 28px;
+        }
+
+        .graph-section h2 {
+            margin-bottom: 22px;
+            font-size: 24px;
+        }
+
+        .graph-details {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .graph-details .subtitle {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .chart-card {
+            position: relative;
+            height: 520px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .note-box {
+            margin-top: 24px;
+            padding: 18px 22px;
+            border-radius: 20px;
+            background: #eef2ff;
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .middle-panel {
+            display: grid;
+            gap: 22px;
+        }
+
+        .recommend-box {
+            padding: 26px;
+        }
+
+        .recommend-box h3 {
+            margin-bottom: 18px;
+            font-size: 20px;
+        }
+
+        .recommend-box p {
+            margin: 12px 0;
+            font-size: 16px;
+            line-height: 1.7;
+            color: #334155;
+        }
+
+        .recommend-box p span {
+            font-weight: 700;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .metric {
+            padding: 26px;
+            text-align: left;
+            min-height: 120px;
+        }
+
+        .metric h4 {
+            margin-bottom: 12px;
+            font-size: 15px;
+            color: #6b7280;
+        }
+
+        .metric p {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .stock-box {
+            padding: 26px;
+            height: 760px;
+            overflow-y: auto;
+        }
+
+        .stock-box h3 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+            color: #111827;
+            font-weight: 600;
+            background: #ffffff;
+        }
+
+        .stock-item:hover {
+            transform: translateY(-1px);
+            border-color: #c7d2fe;
+            background: #f8fafc;
+        }
+
+        .stock-item.active {
+            background: #eef2ff;
+            border-color: #a5b4fc;
+            color: #3730a3;
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.18);
+        }
+
+        .stock-item span {
+            color: #22c55e;
+            font-size: 18px;
+        }
+
+        .chart-legend {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: #4b5563;
+            font-size: 14px;
+        }
+
+        .chart-legend span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .legend-dot.actual { background: #2563eb; }
+        .legend-dot.predicted { background: #16a34a; }
+
+        .buy {
+            color: #16a34a;
+            font-weight: 700;
+        }
+
+        .sell {
+            color: #dc2626;
+            font-weight: 700;
+        }
+
+        .hold {
+            color: #f97316;
+            font-weight: 700;
+        }
+
+        canvas {
+            display: block;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-box">
+
+        <div class="top-header-row">
+            <h1>Stock Price Prediction</h1>
+            <div class="top-user-row">
+                <span>Signed in as {{ session.username }}</span>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </div>
+
+        <p>
+            Enter a stock symbol (e.g., AAPL, TSLA) to predict future prices and compare actual results with the next projected value.
+        </p>
+
+        <form id="searchForm" method="POST">
+            <div class="form-row">
+                <input
+                    type="text"
+                    name="stock"
+                    placeholder="Enter stock symbol"
+                    value="{{ selected_stock }}"
+                    required>
+                <button type="submit">Predict</button>
+            </div>
+        </form>
+
+        {% if error_message %}
+        <div class="error-box">
+            {{ error_message }}
+        </div>
+        {% endif %}
+
+    </div>
+
+<div class="main">
+
+    {% if result %}
+
+    <div class="graph-section">
+
+        <div class="graph-details">
+            <div>
+                <h2>Prediction Results for {{ result.stock }}</h2>
+            </div>
+            <div class="chart-legend">
+                <span><span class="legend-dot actual"></span>Actual Price</span>
+                <span><span class="legend-dot predicted"></span>Predicted Price</span>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <canvas id="stockChart"></canvas>
+        </div>
+
+        <div class="note-box">
+            <strong>Note:</strong> Actual prices are shown up to {{ result.last_actual_date }}. Prediction is for {{ result.prediction_date }} only.
+        </div>
+
+    </div>
+
+    <div class="middle-panel">
+
+        <div class="recommend-box">
+            <h3>Buy/Sell Recommendation</h3>
+
+            <p>Recommendation: <span class="{% if result.recommendation == 'Buy' %}buy{% elif result.recommendation == 'Sell' %}sell{% else %}hold{% endif %}">{{ result.recommendation }}</span></p>
+            <p>Expected Price Change: <span>{% if result.change_percent >= 0 %}+{% endif %}{{ result.change_percent }}%</span></p>
+            <p>Latest Price: <span>${{ result.latest_price }}</span></p>
+            <p>Avg. Predicted Price: <span>${{ result.predicted_price }}</span></p>
+
+        </div>
+
+        <div class="metric-grid">
+
+            <div class="metric">
+                <h4>MAE Error</h4>
+                <p>{{ result.mae }}</p>
+            </div>
+
+            <div class="metric">
+                <h4>RMSE Deviation</h4>
+                <p>{{ result.rmse }}</p>
+            </div>
+
+            <div class="metric">
+                <h4>R² Score</h4>
+                <p>{{ result.r2 }}</p>
+            </div>
+
+            <div class="metric">
+                <h4>MAPE Percentage</h4>
+                <p>{{ result.mape }}%</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+    <div class="stock-panel">
+
+        <div class="stock-box">
+
+            <h3>Trained Stock Symbols</h3>
+
+            {% for stock in stocks %}
+            <div class="stock-item {% if stock == selected_stock %}active{% endif %}" data-stock="{{ stock }}">
+                {{ stock }}
+                {% if stock == selected_stock %}
+                    <span>✓</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+</div>
+
+<script>
+const selectedStockInput = document.querySelector('input[name="stock"]');
+const stockItems = document.querySelectorAll('.stock-item');
+const searchForm = document.getElementById('searchForm');
+
+stockItems.forEach(item => {
+    item.addEventListener('click', () => {
+        selectedStockInput.value = item.dataset.stock;
+        searchForm.submit();
+    });
+});
+</script>
+
+{% if result %}
+
+<script>
+
+const ctx = document.getElementById('stockChart').getContext('2d');
+const dates = {{ result.dates|tojson }};
+const actualPrices = {{ result.actual_prices|tojson }};
+const predictedPrices = {{ result.predicted_prices|tojson }};
+
+const verticalLinePlugin = {
+    id: 'verticalLine',
+    afterDraw(chart) {
+        const xScale = chart.scales.x;
+        const x = xScale.getPixelForValue(dates.length - 1);
+        const top = chart.chartArea.top;
+        const bottom = chart.chartArea.bottom;
+        const ctx = chart.ctx;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(107, 114, 128, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.stroke();
+        ctx.restore();
+    }
+};
+
+new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: dates,
+        datasets: [
+            {
+                label: 'Actual Price',
+                data: actualPrices,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                borderWidth: 3,
+                pointRadius: 0,
+                tension: 0.28,
+                fill: false,
+            },
+            {
+                label: 'Predicted Price',
+                data: predictedPrices,
+                borderColor: '#16a34a',
+                backgroundColor: '#16a34a',
+                borderWidth: 2,
+                pointRadius: 6,
+                pointBackgroundColor: '#16a34a',
+                pointHoverRadius: 8,
+                borderDash: [8, 5],
+                tension: 0.28,
+                fill: false,
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+            mode: 'index',
+            intersect: false,
+        },
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                backgroundColor: '#111827',
+                titleColor: '#ffffff',
+                bodyColor: '#f8fafc',
+                callbacks: {
+                    label: function(context) {
+                        return `${context.dataset.label}: $${context.formattedValue}`;
+                    }
+                }
+            }
+        },
+        scales: {
+            x: {
+                grid: {
+                    display: false
+                },
+                ticks: {
+                    color: '#6b7280',
+                    maxRotation: 0,
+                    autoSkip: true,
+                    maxTicksLimit: 8
+                }
+            },
+            y: {
+                grid: {
+                    color: 'rgba(15, 23, 42, 0.08)'
+                },
+                ticks: {
+                    color: '#4b5563'
+                }
+            }
+        }
+    },
+    plugins: [verticalLinePlugin]
+});
+
+</script>
+
+{% endif %}
+
+</body>
+</html>
